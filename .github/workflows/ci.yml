@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    name: Проверки (типы, тесты)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Проверка каркаса и зависимостей
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ ! -f package.json ]; then
+            echo "Пустой репозиторий до первой задачи агентов."
+            exit 0
+          fi
+          test -f package.json
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run check
+          npm test
